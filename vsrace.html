@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+	<meta charset="UTF-8">
+	<title>マリオカート8DX アイテムスイッチ VSレースver.</title>
+	<style>
+		body {
+			background-color: #38a7e8;
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			justify-content: center;
+			min-height: 100vh;
+			margin: 0;
+		}
+
+		table {
+			border-collapse: collapse;
+			width: 720px;
+		}
+    
+		.container {
+			background-color: #666; /* セルとボタンの周囲の背景色 */
+			padding: 10px;
+			border-radius: 10px;
+			box-shadow: 0 0 10px rgba(0,0,0,0.1);
+		}
+    
+		td {
+			border: 1px solid #000;
+			width: 120px;
+			height: 120px;
+			text-align: center;
+			cursor: pointer;
+		}
+    
+		td img {
+			max-width: 90%;
+			max-height: 90%;
+			pointer-events: none;
+		}
+        
+		td img.dimmed {
+			filter: brightness(50%);
+		}
+    
+		.no-click {
+			cursor: default;
+		}
+    
+		.buttons {
+			text-align: center;
+			margin: 10px 0;
+		}
+    
+		.buttons button {
+			margin: 5px 5px 0 0;
+			padding: 5px 10px;
+			font-size: 16px;
+			border-radius: 0;
+			border: 1px solid #aaa;
+			background-color: #e6edf0;
+			color: black;
+		}
+		
+		.wrapper {
+			text-align: center;
+			margin-top: 10px;
+		}
+    
+		#setGray {
+			width: 230px;
+		}
+
+		#setPurple {
+			width: 230px;
+		}
+
+		#setRandom {
+			width: 230px;
+		}
+
+		#showAlert {
+			width: 619px;
+			height: 45px;
+			border-radius: 6px;
+			font-weight: bold;
+			font-size: 20px;
+			margin-top: 10px;
+			background-color: #dadada;
+			color: #000;
+			border-color: #aaa;
+		}
+		
+		#showAlert:hover {
+			background-color: #ffe100;
+			cursor: pointer;
+		}
+	</style>
+</head>
+<body>
+	<div class="container">
+	<table>
+		<tr>
+			<td><img src="item/1.png"></td>
+			<td><img src="item/2.png"></td>
+			<td><img src="item/3.png"></td>
+			<td><img src="item/4.png"></td>
+			<td><img src="item/5.png"></td>
+			<td><img src="item/6.png"></td>
+		</tr>
+		<tr>
+			<td><img src="item/7.png"></td>
+			<td><img src="item/8.png"></td>
+			<td><img src="item/9.png"></td>
+			<td><img src="item/10.png"></td>
+			<td><img src="item/11.png"></td>
+			<td><img src="item/12.png"></td>
+		</tr>
+		<tr>
+			<td><img src="item/13.png"></td>
+			<td><img src="item/14.png"></td>
+			<td><img src="item/15.png"></td>
+			<td><img src="item/16.png"></td>
+			<td><img src="item/17.png"></td>
+			<td><img src="item/18.png"></td>
+		</tr>
+		<tr>
+			<td><img src="item/19.png"></td>
+			<td><img src="item/20.png"></td>
+			<td><img src="item/21.png"></td>
+			<td><img src="item/22.png"></td>
+			<td class="no-click"></td>
+			<td class="no-click"></td>
+		</tr>
+	</table>
+
+	<div class="buttons">
+		<button id="setRandom">おまかせ</button>
+		<button id="setPurple">すべてON</button>
+		<button id="setGray">すべてOFF</button>
+		<br>
+		<button id="showAlert">OK</button>
+	</div>
+
+	<script>
+		const colors = ["#a0a0a0", "#79d9ff"];
+		const cells = document.querySelectorAll("td");
+
+		// 初期化
+		cells.forEach(cell => {
+			if (cell.classList.contains("no-click")) {
+				cell.style.backgroundColor = colors[0]; // グレー
+				const img = cell.querySelector("img");
+				if (img) img.classList.add("dimmed");
+				return;
+			}
+
+			cell.dataset.colorIndex = 1; // 初期色：青
+			cell.style.backgroundColor = colors[1];
+
+			cell.addEventListener("click", function () {
+				let index = parseInt(this.dataset.colorIndex);
+				index = (index + 1) % colors.length;
+				this.style.backgroundColor = colors[index];
+				this.dataset.colorIndex = index;
+
+				const img = this.querySelector("img");
+				if (img) {
+					if (colors[index] === colors[0]) {
+						img.classList.add("dimmed");
+					} else {
+						img.classList.remove("dimmed");
+					}
+				}
+			});
+		});
+
+		function changeAllCellsTo(color) {
+			const index = colors.indexOf(color);
+			if (index === -1) return;
+
+			cells.forEach(cell => {
+				if (cell.classList.contains("no-click")) return;
+
+				cell.style.backgroundColor = color;
+				cell.dataset.colorIndex = index;
+
+				const img = cell.querySelector("img");
+				if (img) {
+					if (color === colors[0]) {
+						img.classList.add("dimmed");
+					} else {
+						img.classList.remove("dimmed");
+					}
+				}
+			});
+		}
+
+		function randomizeColors() {
+			cells.forEach(cell => {
+				if (cell.classList.contains("no-click")) return;
+
+				const index = Math.floor(Math.random() * colors.length);
+				cell.style.backgroundColor = colors[index];
+				cell.dataset.colorIndex = index;
+
+				const img = cell.querySelector("img");
+				if (img) {
+					if (colors[index] === colors[0]) {
+						img.classList.add("dimmed");
+					} else {
+						img.classList.remove("dimmed");
+					}
+				}
+			});
+		}
+
+		document.getElementById("setGray").addEventListener("click", () => {
+			changeAllCellsTo(colors[0]);
+		});
+
+		document.getElementById("setPurple").addEventListener("click", () => {
+			changeAllCellsTo(colors[1]);
+		});
+
+		document.getElementById("setRandom").addEventListener("click", () => {
+			randomizeColors();
+		});
+
+		document.getElementById("showAlert").addEventListener("click", () => {
+			alert("（コース選択画面へ）");
+		});
+	</script>
+</body>
+</html>
